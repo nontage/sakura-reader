@@ -223,6 +223,9 @@ function renderReader(scrollTop = true) {
   $("#readerChapterTitle").textContent = chapter.title;
   $("#readerBody").classList.toggle("vertical", settings.writing === "vertical");
   $("#readerBody").innerHTML = pages[currentBook.currentPage].split(/\n{2,}/).map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`).join("");
+  const sourceButton = $("#sourceReadButton");
+  sourceButton.classList.toggle("hidden", !currentBook.metadataOnly);
+  sourceButton.textContent = `${currentBook.sourceName || "元サイト"}で読む`;
   $("#readerProgress").textContent = settings.mode === "page" ? `${index + 1} / ${currentBook.chapters.length}話 ・ ${currentBook.currentPage + 1} / ${pages.length}ページ` : `${index + 1} / ${currentBook.chapters.length}話`;
   const atStart = index === 0 && currentBook.currentPage === 0;
   const atEnd = index >= currentBook.chapters.length - 1 && currentBook.currentPage >= pages.length - 1;
@@ -518,6 +521,9 @@ $("#lookupButton").addEventListener("click", () => {
   const selected = String(window.getSelection?.() || "").trim();
   const query = selected || prompt("調べる言葉を入力");
   if (query) window.open(`https://www.google.com/search?q=${encodeURIComponent(query + " 意味")}`, "_blank", "noopener");
+});
+$("#sourceReadButton").addEventListener("click", () => {
+  if (currentBook?.sourceUrl) window.open(currentBook.sourceUrl, "_blank", "noopener");
 });
 $("#originalButton").addEventListener("click", () => {
   if (currentBook?.sourceUrl) window.open(currentBook.sourceUrl, "_blank", "noopener");
