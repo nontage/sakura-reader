@@ -216,7 +216,7 @@ function renderReader(scrollTop = true) {
   if (!currentBook) return;
   const settings = loadSettings();
   const frame = $("#sourceFrame");
-  const useFrame = Boolean(currentBook.metadataOnly && currentBook.sourceUrl);
+  const useFrame = false;
   frame.classList.toggle("hidden", !useFrame);
   $("#readerArticle").classList.toggle("hidden", useFrame);
   $("#tapPrev").classList.toggle("hidden", useFrame);
