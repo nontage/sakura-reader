@@ -297,3 +297,4 @@ body[data-theme="dark"] input[type="url"], body[data-theme="dark"] select { back
 body[data-theme="sepia"]{--bg:#f4ead8;--surface:#fffaf0;--surface-soft:#eadfc8;--border:#ddcdaa;--reader-bg:#f7efdd;--reader-text:#3d3125}
 body[data-theme="black"]{--bg:#000;--surface:#151515;--surface-soft:#242424;--text:#f2f2f2;--muted:#b8b8b8;--border:#333;--reader-bg:#000;--reader-text:#f2f2f2}
 @media(max-width:430px){.shelf-tools{grid-template-columns:1fr 118px}.reader-tools .text-button{padding:7px 4px;font-size:13px}}
+.source-frame{width:100%;height:calc(100dvh - 150px);border:0;background:#fff;display:block}

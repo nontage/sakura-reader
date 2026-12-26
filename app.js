@@ -215,6 +215,24 @@ async function openBook(id, chapterIndex = null, pageIndex = null) {
 function renderReader(scrollTop = true) {
   if (!currentBook) return;
   const settings = loadSettings();
+  const frame = $("#sourceFrame");
+  const useFrame = Boolean(currentBook.metadataOnly && currentBook.sourceUrl);
+  frame.classList.toggle("hidden", !useFrame);
+  $("#readerArticle").classList.toggle("hidden", useFrame);
+  $("#tapPrev").classList.toggle("hidden", useFrame);
+  $("#tapNext").classList.toggle("hidden", useFrame);
+  $("#readerChromeBottom").classList.toggle("hidden", useFrame);
+  $("#bookmarkButton").classList.toggle("hidden", useFrame);
+  $("#lookupButton").classList.toggle("hidden", useFrame);
+  $("#tocButton").classList.toggle("hidden", useFrame);
+  if (useFrame) {
+    if (frame.dataset.bookId !== currentBook.id) {
+      frame.dataset.bookId = currentBook.id;
+      frame.src = currentBook.sourceUrl;
+    }
+    if (scrollTop) window.scrollTo({ top: 0, behavior: "instant" });
+    return;
+  }
   const index = currentBook.currentChapter || 0;
   const chapter = currentBook.chapters[index];
   const pages = chapterPages(chapter);

@@ -1,9 +1,9 @@
-const CACHE_NAME = "sakura-reader-v5";
+const CACHE_NAME = "sakura-reader-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
-  "./app.js?v=5",
+  "./app.js?v=6",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./icons/icon.svg"
