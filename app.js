@@ -119,7 +119,8 @@ function renderShelf() {
   const card = $("#continueCard");
   if (lastBook) {
     const ch = Math.min(lastBook.currentChapter || 0, lastBook.chapters.length - 1);
-    card.innerHTML = `<p>続きから読む</p><h2>${escapeHtml(lastBook.title)}${lastBook.hasUpdate ? '<span class="update-badge">更新</span>' : ""}</h2><div class="meta">${escapeHtml(lastBook.chapters[ch]?.title || "")} ・ ${ch + 1} / ${lastBook.chapters.length}話</div><button class="primary" data-open-book="${escapeHtml(lastBook.id)}">続きを開く</button>`;
+    const meta = lastBook.metadataOnly ? `${escapeHtml(lastBook.sourceName || "元サイト")} ・ ${lastBook.episodes ? `全${lastBook.episodes}話` : "作品情報"}` : `${escapeHtml(lastBook.chapters[ch]?.title || "")} ・ ${ch + 1} / ${lastBook.chapters.length}話`;
+    card.innerHTML = `<p>${lastBook.metadataOnly ? "本棚の作品" : "続きから読む"}</p><h2>${escapeHtml(lastBook.title)}${lastBook.hasUpdate ? '<span class="update-badge">更新</span>' : ""}</h2><div class="meta">${meta}</div><button class="primary" data-open-book="${escapeHtml(lastBook.id)}">${lastBook.metadataOnly ? "作品情報を開く" : "続きを開く"}</button>`;
     card.classList.remove("hidden");
   } else card.classList.add("hidden");
 
@@ -130,7 +131,7 @@ function renderShelf() {
         <span class="book-cover">${escapeHtml(book.title.slice(0,1) || "本")}</span>
         <span><h3>${escapeHtml(book.title)}${book.hasUpdate ? '<span class="update-badge">更新</span>' : ""}</h3>
         <p>${escapeHtml(book.author || "作者未設定")} ・ ${escapeHtml(book.sourceName || "端末内")}${(book.tags || []).length ? ` ・ ${escapeHtml(book.tags.join(" / "))}` : ""}</p>
-        <p class="progress">${ch + 1} / ${book.chapters.length}話 ・ <span class="saved-badge">保存済み</span></p></span>
+        <p class="progress">${book.metadataOnly ? `${book.episodes ? `全${book.episodes}話` : "作品情報"} ・ <span class="saved-badge">本棚に追加済み</span>` : `${ch + 1} / ${book.chapters.length}話 ・ <span class="saved-badge">保存済み</span>`}</p></span>
         <span class="chevron">›</span>
       </button>
       <div class="book-actions">
@@ -259,16 +260,37 @@ function renderToc() {
 }
 
 function normalizeBook(input, fallbackTitle = "無題") {
-  const chapters = (Array.isArray(input.chapters) ? input.chapters : [])
+  let chapters = (Array.isArray(input.chapters) ? input.chapters : [])
     .map((chapter, i) => ({ title: String(chapter.title || `第${i + 1}話`), body: String(chapter.body || chapter.text || "").trim() }))
     .filter((chapter) => chapter.body);
-  if (!chapters.length) throw new Error("本文が入っていません");
+  const sourceUrl = String(input.sourceUrl || input.url || "");
+  const metadataOnly = !chapters.length && Boolean(sourceUrl);
+  if (!chapters.length && !sourceUrl) throw new Error("本文が入っていません");
+  const details = {
+    genre: String(input.genre || ""), episodes: Number(input.episodes) || null,
+    charCount: Number(input.charCount) || null, rating: String(input.rating || ""),
+    lastUpdated: String(input.lastUpdated || ""), completion: String(input.completion || "")
+  };
+  if (metadataOnly) {
+    const lines = [
+      details.genre && `ジャンル：${details.genre}`,
+      details.completion && `状態：${details.completion}`,
+      details.episodes && `話数：全${details.episodes}話`,
+      details.charCount && `文字数：${details.charCount.toLocaleString("ja-JP")}文字`,
+      details.rating && `評価：${details.rating}`,
+      details.lastUpdated && `最終更新：${details.lastUpdated}`,
+      Array.isArray(input.tags) && input.tags.length && `タグ：${input.tags.join(" / ")}`,
+      "本文は、上の「元サイト」から読めます。"
+    ].filter(Boolean);
+    chapters = [{ title: "作品情報", body: lines.join("\n\n") }];
+  }
   return {
     id: String(input.id || `book-${Date.now()}-${Math.random().toString(36).slice(2,8)}`),
     title: String(input.title || fallbackTitle), author: String(input.author || ""),
     sourceName: String(input.sourceName || input.source || "作品パック"),
-    sourceUrl: String(input.sourceUrl || input.url || ""), packUrl: String(input.packUrl || ""),
+    sourceUrl, packUrl: String(input.packUrl || ""),
     tags: Array.isArray(input.tags) ? input.tags.map(String) : [],
+    ...details, metadataOnly,
     addedAt: Date.now(), lastOpenedAt: Date.now(), currentChapter: 0, currentPage: 0,
     bookmarks: [], hasUpdate: false, chapters
   };
@@ -380,6 +402,43 @@ async function importPackUrl(url) {
   for (const item of (Array.isArray(data) ? data : [data])) await addBook(normalizeBook({ ...item, packUrl: item.packUrl || url }), false);
   showView("shelfView");
 }
+async function syncInbox() {
+  if (!navigator.onLine) return;
+  try {
+    const response = await fetch(`inbox.json?ts=${Date.now()}`, { cache: "no-store", credentials: "omit" });
+    if (!response.ok) return;
+    const data = await response.json();
+    const items = Array.isArray(data) ? data : (Array.isArray(data.books) ? data.books : []);
+    let added = 0;
+    for (const item of items) {
+      const incoming = normalizeBook(item);
+      const existing = books.find((b) => b.id === incoming.id || (incoming.sourceUrl && b.sourceUrl === incoming.sourceUrl));
+      if (existing) {
+        const keepChapters = existing.metadataOnly ? incoming.chapters : existing.chapters;
+        Object.assign(existing, incoming, {
+          chapters: keepChapters,
+          metadataOnly: existing.metadataOnly ? incoming.metadataOnly : false,
+          addedAt: existing.addedAt || incoming.addedAt,
+          lastOpenedAt: existing.lastOpenedAt || 0,
+          currentChapter: existing.currentChapter || 0,
+          currentPage: existing.currentPage || 0,
+          bookmarks: existing.bookmarks || [],
+          tags: [...new Set([...(existing.tags || []), ...(incoming.tags || [])])]
+        });
+        await saveBook(existing);
+      } else {
+        incoming.lastOpenedAt = 0;
+        books.push(incoming);
+        await saveBook(incoming);
+        added += 1;
+      }
+    }
+    if (items.length) renderShelf();
+    if (added) toast(`候補${added}作品を本棚に追加しました`);
+  } catch (e) {
+    console.warn("候補の自動同期に失敗しました", e);
+  }
+}
 function decodeBase64Url(value) {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
   const binary = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="));
@@ -422,6 +481,7 @@ async function init() {
   renderShelf();
   updateNetworkStatus();
   updateStorageInfo();
+  await syncInbox();
   await handleDeepLink();
   if ("serviceWorker" in navigator) {
     try { const reg = await navigator.serviceWorker.register("sw.js"); await reg.update(); } catch (e) { console.warn(e); }

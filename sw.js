@@ -1,4 +1,4 @@
-const CACHE_NAME = "sakura-reader-v3";
+const CACHE_NAME = "sakura-reader-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -44,6 +44,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith("/inbox.json")) return;
 
   event.respondWith(
     caches.match(request).then((cached) => {
