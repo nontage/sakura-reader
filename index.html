@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7d9df">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="さくらリーダー">
+  <title>さくらリーダー</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAEo0lEQVR4nO3cPW7bWBRAYWaQwstw5XZK7cZTzgJSGZhyAFVZQMrRblxOGTXxLuIyhQPDTkiK0uG79z7qfEgTxI6px+PLH9H+8P3rt0G61B/ZG6C+GZAQAxJiQEIMSIgBCTEgIQYkxICEGJAQAxJiQEIMSIgBCTEgIQYkxICEGJAQAxJiQEIMSIgBCTEgIQYkxICEGJAQAxJiQEIMSIgBCTEgIQYkxICEGJAQAxLyMXsD3rm5u83ehD48H5+yN+GnEgHZzbleVyy9pORD2M3drfUQ6auXNoHSX/lmvKxk1ijKmUDWs7qsJU0IyHoaSVnY6ICsp6n45S1xFVbT4/3D27/uDvusLaksdAI5fgIEL3JcQNYTJnKpfStDiAEJCQrI41ewsAV3AgkxICEGJMSAhBiQEAMSYkBCDEiIAQkxICEGJMSAhBiQEAMSYkBCqgd0/Pxf9iZkqv/yO/ipjPlFvPv0V9iWtFA/kXkdBDTv5A5IL6z3ROZ1H9BJAQNs24nMq34OpOKqT6D5CbGNb/30gyxRPaB5J5e+SGFdJzKv74BOChtgG05k3lWfA62116+2nuHKAxJnQEIMSIgBCTEgIQYkxICEGJAQAxJSPaAib2Zlqf/yO3gvbGoRN/YGQv1WRnUQ0JTRFa9fVaehTOk4oFGlxtXGWhm1tYCmNA3rGkKZUj2gqR28vX1W/+A7qnpAU7oOq9NWRvUa0JTRfZNV1ZZCmbK1gEYFjKtraGVU9RuJTflIK3fVAYkzICEGJMSAhBiQEAMSYkBCDEiIAQmpHlAXb462U//ld/BeWKlnxNqp38qoDgKa4iOtFXQc0KhS42pjrYzaWkBTfKS1keoBdf3k4VnqH3xHVQ9oStdhddrKqF4DmuIjrcG2FtAoH2ltp/qNxKZ8pJW76oDEGZAQAxJiQEKu4iqsa4/3D1P/tDvsI7dklAEVNdPN7x+TWJIBlbMkndFPScnIc6BaLqhnlc+9mAEVwguIb8iAqlhr3wc3ZEAlrLvXIxsyoHwt9ndYQwaUbPme3h32L38Wfvz//365dKPOYECZFtbzSzfLMwpoyICqm2qlwm3owYASxZymtB5CBlTa/JipMIQMSIgB5Yi8VdP0KGZAdS05QqUfxQxIiAEJMSAhBiTEgIQYkBADquus5+qzGFCOyPs3f/7zd7v/3ICEGFBp80eo9OPXYECJYo5iTY9fgwHVNzVmKoyfwYByLRxCj/cPb3P55a8zWo+fIexHm5+PTzd3tzFfqy+7w35hDeeOnIB6BidQBS1OhmLqGQyoiHUbirzJFBfQ8/Ep7Gv1aK29vjvsI5faCVQIbyj+AcUP379+i/x6nkqfdPH1+Us9wZM+OqDBhpY5K6O3g8eA9M5ZvyMx/kQzIaDBhtpIuUzJOYl+Pj55UbaurPXMvAqzoVXkfjcmX8Y7iqD01Svxa35fV8Fzo4XSu3lVIqBXddZFC3knWogBCTEgIQYkxICEGJAQAxJiQEIMSIgBCTEgIQYkxICEGJAQAxJiQEIMSIgBCTEgIQYkxICEGJAQAxJiQEIMSIgBCTEgIQYkxICEGJAQAxJiQEIMSIgBCfkB3vY4AE3RfwcAAAAASUVORK5CYII=">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div><h1>さくらリーダー</h1><p id="subtitle">本棚</p></div>
+      <span id="networkStatus" class="status-pill">確認中</span>
+    </header>
+
+    <main>
+      <section id="shelfView" class="view active">
+        <div id="continueCard" class="continue-card hidden"></div>
+        <div class="shelf-tools">
+          <input id="shelfSearch" type="search" placeholder="本棚を検索">
+          <select id="sortSelect" aria-label="並び替え">
+            <option value="recent">最近読んだ順</option>
+            <option value="added">追加順</option>
+            <option value="title">タイトル順</option>
+            <option value="progress">進捗順</option>
+          </select>
+        </div>
+        <div id="tagFilters" class="chip-row"></div>
+        <div class="section-heading"><h2>本棚</h2><span id="bookCount"></span></div>
+        <div id="bookList" class="book-list"></div>
+        <div id="emptyShelf" class="empty hidden"><p>作品がありません。</p><button class="primary" data-go="libraryView">文庫で探す</button></div>
+      </section>
+
+      <section id="libraryView" class="view">
+        <div class="panel">
+          <h2>文庫</h2>
+          <p>対応サイトを横断して探せます。Museの候補リストからは、ボタン1つでこの本棚へ追加できる入口を用意しています。</p>
+          <div class="search-row">
+            <input id="librarySearch" type="search" placeholder="作品名・作者名">
+            <button id="librarySearchButton" class="primary">検索</button>
+          </div>
+          <select id="siteSelect" aria-label="検索サイト"></select>
+          <div id="siteGrid" class="site-grid"></div>
+        </div>
+
+        <div class="panel">
+          <h2>作品を追加</h2>
+          <label class="file-button">ファイルを選ぶ<input id="fileInput" type="file" accept=".txt,.json,.epub,text/plain,application/json,application/epub+zip"></label>
+          <p class="hint">対応：EPUB、テキスト、作品パックJSON</p>
+          <input id="packUrl" type="url" inputmode="url" placeholder="作品パックJSONのURL">
+          <button id="addPackButton" class="primary wide">本棚に追加</button>
+        </div>
+
+        <div class="panel soft">
+          <h2>ホーム画面に追加</h2>
+          <p>Safariの共有ボタンから「ホーム画面に追加」を選び、追加したアイコンから一度オンラインで開くと、その後は機内モードでも起動できます。</p>
+          <button id="installButton" class="secondary wide hidden">ホーム画面に追加</button>
+        </div>
+      </section>
+
+      <section id="settingsView" class="view">
+        <div class="panel">
+          <h2>読みやすさ</h2>
+          <label class="setting-row"><span>文字サイズ</span><span><button id="fontMinus" class="small-button">−</button><strong id="fontSizeLabel"></strong><button id="fontPlus" class="small-button">＋</button></span></label>
+          <label class="setting-row"><span>書体</span><select id="fontFamilySelect"><option value="gothic">ゴシック</option><option value="mincho">明朝</option></select></label>
+          <label class="setting-row"><span>行間</span><select id="lineHeightSelect"><option value="1.7">狭め</option><option value="1.9">標準</option><option value="2.15">広め</option></select></label>
+          <label class="setting-row"><span>文字間隔</span><select id="letterSpacingSelect"><option value="0">標準</option><option value="0.04">少し広め</option><option value="0.08">広め</option></select></label>
+          <label class="setting-row"><span>余白</span><select id="marginSelect"><option value="16">狭め</option><option value="22">標準</option><option value="30">広め</option></select></label>
+          <label class="setting-row"><span>背景</span><select id="themeSelect"><option value="sakura">さくらミルク</option><option value="cream">クリーム</option><option value="white">白</option><option value="sepia">セピア</option><option value="dark">夜</option><option value="black">黒</option></select></label>
+          <label class="setting-row"><span>文字方向</span><select id="writingSelect"><option value="horizontal">横書き</option><option value="vertical">縦書き</option></select></label>
+          <label class="setting-row"><span>読み方</span><select id="modeSelect"><option value="page">ページめくり</option><option value="scroll">スクロール</option></select></label>
+          <label class="setting-row"><span>上下バー</span><select id="chromeSelect"><option value="show">表示</option><option value="hide">読書中は隠す</option></select></label>
+        </div>
+
+        <div class="panel">
+          <h2>保存と同期</h2>
+          <p id="storageInfo">確認中…</p>
+          <button id="persistButton" class="secondary wide">端末に残りやすくする</button>
+          <div class="button-grid">
+            <button id="exportButton" class="secondary">バックアップ保存</button>
+            <label class="secondary file-label">バックアップ復元<input id="backupInput" type="file" accept=".json,application/json"></label>
+          </div>
+          <p class="hint">しおり・進捗・本棚をファイルで別の端末へ移せます。</p>
+        </div>
+      </section>
+
+      <section id="readerView" class="view reader-view">
+        <div id="readerChromeTop" class="reader-toolbar">
+          <button id="backButton" class="text-button">‹ 本棚</button>
+          <div class="reader-tools">
+            <button id="bookmarkButton" class="text-button">しおり</button>
+            <button id="lookupButton" class="text-button">調べる</button>
+            <button id="originalButton" class="text-button">元サイト</button>
+            <button id="tocButton" class="text-button">目次</button>
+          </div>
+        </div>
+        <div id="readerStage" class="reader-stage">
+          <article id="readerArticle" class="reader-article">
+            <p id="readerBookTitle" class="reader-book-title"></p>
+            <h2 id="readerChapterTitle"></h2>
+            <div id="readerBody" class="reader-body"></div>
+          </article>
+          <button id="tapPrev" class="tap-zone left" aria-label="前のページ"></button>
+          <button id="tapNext" class="tap-zone right" aria-label="次のページ"></button>
+        </div>
+        <div id="readerChromeBottom" class="reader-footer">
+          <button id="prevButton" class="secondary">前へ</button>
+          <span id="readerProgress"></span>
+          <button id="nextButton" class="primary">次へ</button>
+        </div>
+      </section>
+    </main>
+
+    <nav id="bottomNav" class="bottom-nav">
+      <button class="active" data-go="shelfView">本棚</button>
+      <button data-go="libraryView">文庫</button>
+      <button data-go="settingsView">設定</button>
+    </nav>
+  </div>
+
+  <div id="tocSheet" class="sheet hidden" role="dialog" aria-modal="true">
+    <div class="sheet-card">
+      <div class="sheet-heading"><h2>目次・しおり</h2><button id="closeTocButton" class="text-button">閉じる</button></div>
+      <div id="bookmarkList" class="toc-list"></div>
+      <div id="tocList" class="toc-list"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
